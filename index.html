@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Superstore Profit & Shipping Dashboard</title>
+<meta name="claude:search" content="Interactive sales dashboard on the Superstore retail dataset. Shows which product sub-categories lose money, how discounts affect profit margin, shipping time by ship mode, regional performance and monthly sales. Similar to a Tableau or Power BI retail dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f4;--card:#fff;--ink:#1c2321;--mute:#5d6b66;--line:#dde2df;--a:#1f6f5c;--bad:#c0392b;--grid:#e6eae8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151b19;--card:#1e2623;--ink:#e8eeeb;--mute:#9aa8a2;--line:#2d3935;--a:#4cc2a3;--bad:#ef7b6e;--grid:#2a3531}}
+:root[data-theme="dark"]{--bg:#151b19;--card:#1e2623;--ink:#e8eeeb;--mute:#9aa8a2;--line:#2d3935;--a:#4cc2a3;--bad:#ef7b6e;--grid:#2a3531}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px}
+h1{font-size:28px;margin:0 0 4px}p.sub{color:var(--mute);margin:0 0 20px;font-family:system-ui,sans-serif;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.kpi b{display:block;font-size:24px}.kpi span{color:var(--mute);font:13px system-ui,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.wide{grid-column:1/-1}h2{font-size:16px;margin:0 0 2px}.card p{margin:0 0 10px;color:var(--mute);font:13px system-ui,sans-serif}
+.box{position:relative;height:280px}
+footer{margin-top:16px;color:var(--mute);font:13px system-ui,sans-serif}
+</style></head><body><main>
+<h1>Superstore: where profit leaks, and how fast orders ship</h1>
+<p class="sub">Retail orders 2014–2017. Source: Superstore sample dataset (Tableau).</p>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<div class="card"><h2>Q1. Discounts above 20% turn profit negative</h2><p>Profit margin by discount band (%)</p><div class="box"><canvas id="c1"></canvas></div></div>
+<div class="card"><h2>Tables, Bookcases and Supplies lose money</h2><p>Total profit by sub-category ($)</p><div class="box"><canvas id="c2"></canvas></div></div>
+<div class="card"><h2>Q2. Standard Class takes 5 days on average</h2><p>Average days from order to ship, by ship mode</p><div class="box"><canvas id="c3"></canvas></div></div>
+<div class="card"><h2>Central earns the least profit</h2><p>Sales and profit by region ($)</p><div class="box"><canvas id="c4"></canvas></div></div>
+<div class="card wide"><h2>Sales peak every November–December</h2><p>Monthly sales ($)</p><div class="box"><canvas id="c5"></canvas></div></div>
+</div>
+<footer>Built with Python (pandas) and Chart.js.</footer>
+</main>
+<script>
+const D={"total": {"sales": 2297200.8603, "profit": 286397.02170000004, "orders": 5015, "margin": 12.467217240315607}, "sub": {"labels": ["Tables", "Bookcases", "Supplies", "Fasteners", "Machines", "Labels", "Art", "Envelopes", "Furnishings", "Appliances", "Storage", "Chairs", "Binders", "Paper", "Accessories", "Phones", "Copiers"], "profit": [-17725.0, -3473.0, -1189.0, 950.0, 3385.0, 5546.0, 6528.0, 6964.0, 13059.0, 18138.0, 21279.0, 26590.0, 30222.0, 34054.0, 41937.0, 44516.0, 55618.0]}, "band": {"labels": ["0%", "1-20%", "21-40%", ">40%"], "margin": [29.5, 11.9, -15.3, -77.4]}, "mode": {"labels": ["Same Day", "First Class", "Second Class", "Standard Class"], "days": [0.04, 2.18, 3.24, 5.01]}, "region": {"labels": ["Central", "East", "South", "West"], "sales": [501240.0, 678781.0, 391722.0, 725458.0], "profit": [39706.0, 91523.0, 46749.0, 108418.0]}, "monthly": {"labels": ["Jan 2015", "Feb 2015", "Mar 2015", "Apr 2015", "May 2015", "Jun 2015", "Jul 2015", "Aug 2015", "Sep 2015", "Oct 2015", "Nov 2015", "Dec 2015", "Jan 2016", "Feb 2016", "Mar 2016", "Apr 2016", "May 2016", "Jun 2016", "Jul 2016", "Aug 2016", "Sep 2016", "Oct 2016", "Nov 2016", "Dec 2016", "Jan 2017", "Feb 2017", "Mar 2017", "Apr 2017", "May 2017", "Jun 2017", "Jul 2017", "Aug 2017", "Sep 2017", "Oct 2017", "Nov 2017", "Dec 2017", "Jan 2018", "Feb 2018", "Mar 2018", "Apr 2018", "May 2018", "Jun 2018", "Jul 2018", "Aug 2018", "Sep 2018", "Oct 2018", "Nov 2018", "Dec 2018"], "sales": [14237.0, 4520.0, 55691.0, 28295.0, 23648.0, 34595.0, 33946.0, 27909.0, 81777.0, 31453.0, 78629.0, 69546.0, 18174.0, 11951.0, 38726.0, 34195.0, 30132.0, 24797.0, 28765.0, 36898.0, 64596.0, 31405.0, 75973.0, 74920.0, 18542.0, 22979.0, 51716.0, 38750.0, 56988.0, 40345.0, 39262.0, 31115.0, 73410.0, 59688.0, 79412.0, 96999.0, 43971.0, 20301.0, 58872.0, 36522.0, 44261.0, 52982.0, 45264.0, 63121.0, 87867.0, 77777.0, 118448.0, 83829.0]}};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>'$'+Math.round(n).toLocaleString();
+const T=D.total;
+document.getElementById('kpis').innerHTML=[['Sales',fmt(T.sales)],['Profit',fmt(T.profit)],['Profit margin',T.margin.toFixed(1)+'%'],['Orders',T.orders.toLocaleString()]].map(k=>`<div class="kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+function draw(){
+Chart.defaults.color=css('--mute');Chart.defaults.borderColor=css('--grid');
+const a=css('--a'),bad=css('--bad'),pn=v=>v.map(x=>x<0?bad:a);
+const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+[...Object.values(Chart.instances)].forEach(c=>c.destroy());
+new Chart('c1',{type:'bar',data:{labels:D.band.labels,datasets:[{data:D.band.margin,backgroundColor:pn(D.band.margin)}]},options:opt});
+new Chart('c2',{type:'bar',data:{labels:D.sub.labels,datasets:[{data:D.sub.profit,backgroundColor:pn(D.sub.profit)}]},options:{...opt,indexAxis:'y'}});
+new Chart('c3',{type:'bar',data:{labels:D.mode.labels,datasets:[{data:D.mode.days,backgroundColor:a}]},options:opt});
+new Chart('c4',{type:'bar',data:{labels:D.region.labels,datasets:[{label:'Sales',data:D.region.sales,backgroundColor:css('--grid')},{label:'Profit',data:D.region.profit,backgroundColor:a}]},options:{...opt,plugins:{legend:{display:true}}}});
+new Chart('c5',{type:'line',data:{labels:D.monthly.labels,datasets:[{data:D.monthly.sales,borderColor:a,backgroundColor:a,tension:.25,pointRadius:2}]},options:opt});
+}
+draw();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+</script></body></html>
